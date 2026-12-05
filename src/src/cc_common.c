@@ -6,14 +6,16 @@
 
 int cc_default_cmp_fn(void *left, void *right)
 {
-	return (uintptr_t)left - (uintptr_t)right;
+	uintptr_t a = (uintptr_t)left;
+	uintptr_t b = (uintptr_t)right;
+	return (a > b) - (a < b);
 }
 
 size_t cc_default_hash_fn(void *obj) { return (size_t)obj; }
 
 size_t cc_address_hash_fn(void *obj)
 {
-	return (((unsigned long long)obj >> 3) + 1) * 131;
+	return (((uintptr_t)obj >> 3) + 1) * 131;
 }
 
 size_t cc_str_hash_fn_simple(void *obj)
@@ -56,7 +58,7 @@ void cc_exit_info(int code, const char *format, ...)
 	va_start(args, format);
 	vfprintf(stderr, format, args);
 	va_end(args);
-	// exit(code);
+	(void)code;
 }
 
 void cc_debug_print(const char *format, ...)

@@ -1,10 +1,25 @@
 #include "../inc/cc_ring.h"
-#include <stdlib.h>
+#include <stdint.h>
+
+static int enqueue_entry(void *self, void *data)
+{
+	return cc_ring_enqueue(self, data);
+}
+
+static int dequeue_entry(void *self, void **result)
+{
+	return cc_ring_dequeue(self, result);
+}
+
+static int peek_entry(void *self, void **result)
+{
+	return cc_ring_peek(self, result);
+}
 
 cc_queue_i_t cc_ring_interface = {
-	.enqueue = (cc_queue_enqueue_fn_t)cc_ring_enqueue,
-	.dequeue = (cc_queue_dequeue_fn_t)cc_ring_dequeue,
-	.peek = (cc_queue_peek_fn_t)cc_ring_peek,
+	.enqueue = enqueue_entry,
+	.dequeue = dequeue_entry,
+	.peek = peek_entry,
 };
 
 static inline size_t next_index(cc_ring_t *self, size_t index)
@@ -63,6 +78,8 @@ int cc_ring_dequeue(cc_ring_t *self, void *item)
 
 int cc_ring_init(cc_ring_t *self, cc_array_t *data)
 {
+	if (!self || !data || !data->elem_nums || !data->elem_size || !data->data)
+		return 1;
 	self->interface = &cc_ring_interface;
 	self->data = data;
 	self->read_index = 0;
@@ -75,6 +92,9 @@ int cc_ring_new(cc_ring_t **self, size_t elem_nums, size_t elem_size)
 	cc_ring_t *tmp;
 	cc_array_t *data;
 
+	if (!self || elem_nums == SIZE_MAX)
+		return 1;
+	*self = NULL;
 	tmp = cc_alloc(sizeof(*tmp));
 	if (tmp == NULL)
 		goto fail1;

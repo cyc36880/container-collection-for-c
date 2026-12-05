@@ -2,10 +2,25 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+static int push_entry(void *self, void *data)
+{
+	return cc_list_stack_push(self, data);
+}
+
+static int pop_entry(void *self, void **result)
+{
+	return cc_list_stack_pop(self, result);
+}
+
+static int peek_entry(void *self, void **result)
+{
+	return cc_list_stack_peek(self, result);
+}
+
 cc_stack_i_t cc_list_stack_interface = {
-	.push = (cc_stack_push_fn_t)cc_list_stack_push,
-	.pop = (cc_stack_pop_fn_t)cc_list_stack_pop,
-	.peek = (cc_stack_peek_fn_t)cc_list_stack_peek,
+	.push = push_entry,
+	.pop = pop_entry,
+	.peek = peek_entry,
 };
 
 static inline int translate_code(int code)

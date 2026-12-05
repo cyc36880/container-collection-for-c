@@ -128,8 +128,13 @@ int cc_binary_print(cc_binary_t *current, int depth,
 	return tmp;
 }
 
+static int next_entry(void *self, void **item, size_t *index)
+{
+	return cc_binary_iter_next(self, item, index);
+}
+
 static cc_iter_i_t iterator_interface = {
-	.next = (cc_iter_next_fn_t)cc_binary_iter_next,
+	.next = next_entry,
 };
 
 static int iter_queue_add(cc_binary_iter_t *self, void *data)

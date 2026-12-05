@@ -1,10 +1,25 @@
 #include "../inc/cc_array_stack.h"
 #include <stdlib.h>
 
+static int push_entry(void *self, void *data)
+{
+	return cc_array_stack_push(self, data);
+}
+
+static int pop_entry(void *self, void **result)
+{
+	return cc_array_stack_pop(self, result);
+}
+
+static int peek_entry(void *self, void **result)
+{
+	return cc_array_stack_peek(self, result);
+}
+
 cc_stack_i_t cc_array_stack_interface = {
-	.push = (cc_stack_push_fn_t)cc_array_stack_push,
-	.pop = (cc_stack_pop_fn_t)cc_array_stack_pop,
-	.peek = (cc_stack_peek_fn_t)cc_array_stack_peek,
+	.push = push_entry,
+	.pop = pop_entry,
+	.peek = peek_entry,
 };
 
 int cc_array_stack_push(cc_array_stack_t *self, void *item)

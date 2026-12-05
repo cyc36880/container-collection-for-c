@@ -3,15 +3,45 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static int get_entry(void *self, void *key, void **result)
+{
+	return cc_hash_map_get(self, key, result);
+}
+
+static int set_entry(void *self, void *key, void *value, void **result)
+{
+	return cc_hash_map_set(self, key, value, result);
+}
+
+static int set_new_entry(void *self, void *key, void *value)
+{
+	return cc_hash_map_set_new(self, key, value);
+}
+
+static int del_entry(void *self, void *key, void **result)
+{
+	if (!result)
+		return 1;
+	cc_map_item_t *item = NULL;
+	int status = cc_hash_map_del(self, key, &item);
+	*result = item;
+	return status;
+}
+
+static int next_entry(void *self, void **item, size_t *index)
+{
+	return cc_hash_map_iter_next(self, item, index);
+}
+
 cc_map_i_t cc_hash_map_interface = {
-	.get = (cc_map_get_fn_t)cc_hash_map_get,
-	.set = (cc_map_set_fn_t)cc_hash_map_set,
-	.set_new = (cc_map_set_new_fn_t)cc_hash_map_set_new,
-	.del = (cc_map_del_fn_t)cc_hash_map_del,
+	.get = get_entry,
+	.set = set_entry,
+	.set_new = set_new_entry,
+	.del = del_entry,
 };
 
 cc_iter_i_t cc_hash_map_iter_interface = {
-	.next = (cc_iter_next_fn_t)cc_hash_map_iter_next,
+	.next = next_entry,
 };
 
 /* Get the slot (whose type is `cc_list_map_t **`) by key. */

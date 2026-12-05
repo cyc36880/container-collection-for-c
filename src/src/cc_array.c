@@ -1,9 +1,14 @@
 #include "../inc/cc_array.h"
-#include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
+static int next_entry(void *self, void **item, size_t *index)
+{
+	return cc_array_iter_next(self, item, index);
+}
+
 cc_iter_i_t cc_array_iter_interface = {
-	.next = (cc_iter_next_fn_t)cc_array_iter_next,
+	.next = next_entry,
 };
 
 static inline void cc_array_get_(cc_array_t *self, size_t index,
@@ -26,11 +31,13 @@ static inline void cc_array_set_(cc_array_t *self, size_t index,
 
 void cc_array_swap(cc_array_t *self, size_t i, size_t j)
 {
-	unsigned char tmp[self->elem_size];
-	cc_array_get_(self, i, tmp);
-	memcpy(self->data + i * self->elem_size,
-			self->data + j * self->elem_size, self->elem_size);
-	cc_array_set_(self, j, tmp);
+	unsigned char *left = self->data + i * self->elem_size;
+	unsigned char *right = self->data + j * self->elem_size;
+	for (size_t offset = 0; offset < self->elem_size; ++offset) {
+		unsigned char tmp = left[offset];
+		left[offset] = right[offset];
+		right[offset] = tmp;
+	}
 }
 
 int cc_array_cmp(cc_array_t *self, cc_cmp_fn_t cmp, size_t i, size_t j)
@@ -94,7 +101,7 @@ int cc_array_reverse(cc_array_t *self, size_t start, size_t end)
 {
 	size_t middle, i;
 
-	if (start == end)
+	if (start >= end)
 		return 1;
 	if (start >= self->elem_nums)
 		return CC_ARRAY_OUT_OF_RANGE;
@@ -111,6 +118,8 @@ int cc_array_reverse(cc_array_t *self, size_t start, size_t end)
 int cc_array_init(cc_array_t *self, unsigned char *data, size_t elem_nums,
 		size_t elem_size)
 {
+	if (!self || !elem_size || elem_nums > SIZE_MAX / elem_size || (elem_nums && !data))
+		return 1;
 	self->elem_nums = elem_nums;
 	self->elem_size = elem_size;
 	self->data = data;
@@ -122,12 +131,15 @@ int cc_array_new(cc_array_t **self, size_t elem_nums, size_t elem_size)
 	cc_array_t *tmp;
 	unsigned char *data;
 
+	if (!self || !elem_size || elem_nums > SIZE_MAX / elem_size)
+		return 1;
+	*self = NULL;
 	tmp = cc_alloc(sizeof(*tmp));
 	if (tmp == NULL)
 		goto fail1;
 
-	data = cc_alloc(elem_nums * elem_size);
-	if (data == NULL)
+	data = elem_nums ? cc_alloc(elem_nums * elem_size) : NULL;
+	if (elem_nums && data == NULL)
 		goto fail2;
 	if (cc_array_init(tmp, data, elem_nums, elem_size))
 		goto fail3;

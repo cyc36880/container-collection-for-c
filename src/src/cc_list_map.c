@@ -3,15 +3,45 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static int get_entry(void *self, void *key, void **result)
+{
+	return cc_list_map_get(self, key, result);
+}
+
+static int set_entry(void *self, void *key, void *value, void **result)
+{
+	return cc_list_map_set(self, key, value, result);
+}
+
+static int set_new_entry(void *self, void *key, void *value)
+{
+	return cc_list_map_set_new(self, key, value);
+}
+
+static int del_entry(void *self, void *key, void **result)
+{
+	if (!result)
+		return 1;
+	cc_map_item_t *item = NULL;
+	int status = cc_list_map_del(self, key, &item);
+	*result = item;
+	return status;
+}
+
+static int next_entry(void *self, void **item, size_t *index)
+{
+	return cc_list_map_iter_next(self, item, index);
+}
+
 cc_map_i_t cc_list_map_interface = {
-	.get = (cc_map_get_fn_t)cc_list_map_get,
-	.set = (cc_map_set_fn_t)cc_list_map_set,
-	.set_new = (cc_map_set_new_fn_t)cc_list_map_set_new,
-	.del = (cc_map_del_fn_t)cc_list_map_del,
+	.get = get_entry,
+	.set = set_entry,
+	.set_new = set_new_entry,
+	.del = del_entry,
 };
 
 cc_iter_i_t cc_list_map_iter_interface = {
-	.next = (cc_iter_next_fn_t)cc_list_map_iter_next,
+	.next = next_entry,
 };
 
 static inline int cc_list_map_get_current(cc_list_map_t *self,
@@ -100,9 +130,9 @@ int cc_list_map_set(cc_list_map_t *self, void *key, void *value,
 	} else {
 		if (cc_list_map_get_current(self, &item))
 			return 2;
-		item->value = value;
 		if (old_value != NULL)
 			*old_value = item->value;
+		item->value = value;
 	}
 	return 0;
 }
@@ -138,7 +168,7 @@ int cc_list_map_print(cc_list_map_t *self, void (*callback)(cc_map_item_t *), ch
 		{
 			callback(item);
 		}
-		cc_debug_print("(%d){%zu -> %zu} ", index, item->key,
+		cc_debug_print("(%zu){%p -> %p} ", index, item->key,
 				item->value);
 	}
 
@@ -166,13 +196,10 @@ int cc_list_map_new(cc_list_map_t **self, cc_cmp_fn_t cmp)
 	return 0;
 
 fail3:
-	printf("fail3\n");
 	cc_list_delete(tmp->data);
 fail2:
-	printf("fail2\n");
 	cc_free(tmp);
 fail1:
-	printf("fail1\n");
 	return 1;
 }
 

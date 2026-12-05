@@ -2,8 +2,13 @@
 #include "../inc/cc_iter.h"
 #include <stdlib.h>
 
+static int next_entry(void *self, void **item, size_t *index)
+{
+	return cc_list_iter_next(self, item, index);
+}
+
 cc_iter_i_t cc_list_iter_interface = {
-	.next = (cc_iter_next_fn_t)cc_list_iter_next,
+	.next = next_entry,
 };
 
 /*****************************************************************************

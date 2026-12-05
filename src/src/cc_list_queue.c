@@ -1,10 +1,25 @@
 #include "../inc/cc_list_queue.h"
 #include <stdlib.h>
 
+static int enqueue_entry(void *self, void *data)
+{
+	return cc_list_queue_enqueue(self, data);
+}
+
+static int dequeue_entry(void *self, void **result)
+{
+	return cc_list_queue_dequeue(self, result);
+}
+
+static int peek_entry(void *self, void **result)
+{
+	return cc_list_queue_peek(self, result);
+}
+
 cc_queue_i_t cc_list_queue_interface = {
-	.enqueue = (cc_queue_enqueue_fn_t)cc_list_queue_enqueue,
-	.dequeue = (cc_queue_dequeue_fn_t)cc_list_queue_dequeue,
-	.peek = (cc_queue_peek_fn_t)cc_list_queue_peek,
+	.enqueue = enqueue_entry,
+	.dequeue = dequeue_entry,
+	.peek = peek_entry,
 };
 
 static inline int translate_code(int code)

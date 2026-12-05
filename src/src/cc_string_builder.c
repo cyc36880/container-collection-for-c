@@ -10,6 +10,9 @@ int cc_string_builder_to_string(cc_string_builder_t *self, char **result)
 	cc_array_t *arr;
 	char zero = '\0';
 
+	if (!self || !result)
+		return 1;
+	*result = NULL;
 	if (cc_array_chain_to_array(self->chain, &arr, 1))
 		goto fail1;
 	if (cc_array_set(arr, arr->elem_nums - 1, &zero))
@@ -87,14 +90,19 @@ int cc_string_concat(char **result, int n, ...)
 	cc_string_builder_t *string_builder;
 	va_list args;
 
+	if (!result || n < 0)
+		return 1;
+	*result = NULL;
 	if (cc_string_builder_new(&string_builder))
 		goto fail1;
 
 	va_start(args, n);
 	while (n--) {
 		if (cc_string_builder_append_str(
-				string_builder, va_arg(args, char *)))
+				string_builder, va_arg(args, char *))) {
+			va_end(args);
 			goto fail2;
+		}
 	}
 	va_end(args);
 

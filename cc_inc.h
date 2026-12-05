@@ -15,6 +15,8 @@ extern "C" {
 #include "./src/inc/cc_iter.h"
 #include "./src/inc/cc_list.h"
 #include "./src/inc/cc_list_map.h"
+#include "./src/inc/cc_list_queue.h"
+#include "./src/inc/cc_list_stack.h"
 #include "./src/inc/cc_map.h"
 #include "./src/inc/cc_ring.h"
 #include "./src/inc/cc_stack.h"

@@ -1,23 +1,12 @@
-# 简介
+# Container Collection for C
 
-C语言容器
+C11 container library with arrays, sorting, lists, hash maps, stacks, queues, binary trees, a ring buffer and a string builder.
 
+```sh
+cmake -S . -B build
+cmake --build build
+```
 
+Include `cc_inc.h` and link `cc::cc`. For standalone builds the default allocator is `malloc`/`free`. Copy `cc_conf_template.h` to an application directory as `cc_conf.h` and pass its location through `CC_CONFIG_DIR` to override allocation. In zs_tools, memory is managed by the parent library.
 
-# 声明
-
-原作者 [git仓库](https://github.com/wallacegibbon/container-collection-for-c.git)
-
-在原仓库的基础上，对代码进行风格上的修改；为能及时与原作者的仓库的关键更新保持一致，其余部分非特殊说明不会做修改。
-
-
-
-# 修改
-
-- 修改目录结构
-- 增加 cc_conf.h 配置文件，实现 malloc 与 free 重定向
-- 将结构体使用 typedef 重定义，方便后续使用。
-- 将 cc_all.h 修改为 cc_inc.h ，更符合此文件的作用
-
-
-
+Unless the API explicitly copies elements into internal storage, a container stores borrowed pointers. Free removed map items with `cc_free()`, and free caller values according to their ownership. Initialize and access each container in a serialized context. Avoid changing the container while traversing it with an iterator.
