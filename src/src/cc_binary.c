@@ -153,8 +153,10 @@ static int iter_queue_add_multi(cc_binary_iter_t *self, int n, ...)
 	va_list args;
 	va_start(args, n);
 	while (n-- > 0) {
-		if (iter_queue_add(self, va_arg(args, cc_binary_t *)))
+		if (iter_queue_add(self, va_arg(args, cc_binary_t *))) {
+			va_end(args);
 			return 1;
+		}
 	}
 	va_end(args);
 	return 0;
@@ -207,7 +209,11 @@ int cc_binary_iter_new(cc_binary_iter_t **self, cc_binary_t *root,
 {
 	cc_binary_iter_t *tmp;
 
-	if (root == NULL)
+	if (!self)
+		return 1;
+	*self = NULL;
+	if (!root || (direction != CC_TRAVERSE_DEPTH_LEFT && direction != CC_TRAVERSE_DEPTH_RIGHT &&
+			direction != CC_TRAVERSE_BREADTH_LEFT && direction != CC_TRAVERSE_BREADTH_RIGHT))
 		goto fail1;
 
 	tmp = cc_alloc(sizeof(*tmp));
@@ -220,6 +226,7 @@ int cc_binary_iter_new(cc_binary_iter_t **self, cc_binary_t *root,
 		goto fail3;
 
 	tmp->iterator = &iterator_interface;
+	tmp->tree = root;
 	tmp->index = 0;
 	tmp->direction = direction;
 

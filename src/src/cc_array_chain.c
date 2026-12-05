@@ -1,32 +1,30 @@
 #include "../inc/cc_array_chain.h"
 #include "../inc/cc_array.h"
 #include "../inc/cc_list.h"
-#include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 int cc_array_chain_node_new(cc_array_chain_t *self);
 
 int cc_array_chain_add_elem(cc_array_chain_t *self, void *elem)
 {
-	if (self->cursor == NULL) {
-		if (cc_array_chain_node_new(self))
-			return 1;
-	}
-
-	if (cc_array_set(self->cursor, self->cursor_index++, elem) ==
-			CC_ARRAY_OUT_OF_RANGE) {
+	if (!self || !elem || self->total_nums == SIZE_MAX)
+		return 1;
+	if (!self->cursor || self->cursor_index == self->node_elem_nums) {
 		if (cc_array_chain_node_new(self))
 			return 2;
-		if (cc_array_set(self->cursor, self->cursor_index++, elem))
-			return 3;
 	}
-
-	self->total_nums++;
+	cc_array_set_unsafe(self->cursor, self->cursor_index, elem);
+	++self->cursor_index;
+	++self->total_nums;
 	return 0;
 }
 
 int cc_array_chain_append(cc_array_chain_t *self, void *data, size_t nums)
 {
+	if (!self || (nums && !data) || nums > SIZE_MAX / self->node_elem_size ||
+			nums > SIZE_MAX - self->total_nums)
+		return 1;
 	size_t i;
 	for (i = 0; i < nums; i++) {
 		if (cc_array_chain_add_elem(self,
@@ -37,7 +35,7 @@ int cc_array_chain_append(cc_array_chain_t *self, void *data, size_t nums)
 }
 
 /* Return the byte size of the chain node. */
-int cc_array_chain_node_size(cc_array_chain_t *self, size_t index)
+static size_t cc_array_chain_node_size(cc_array_chain_t *self, size_t index)
 {
 	size_t n;
 	n = self->total_nums - self->node_elem_nums * index;
@@ -54,7 +52,12 @@ int cc_array_chain_to_array(cc_array_chain_t *self,
 	cc_array_t *r, **tmp;
 	size_t i;
 
-	if (cc_array_new(&r, self->total_nums + nums_to_reserve,
+	if (!result)
+		return 1;
+	*result = NULL;
+	if (!self || nums_to_reserve < 0 || (size_t)nums_to_reserve > SIZE_MAX - self->total_nums)
+		return 1;
+	if (cc_array_new(&r, self->total_nums + (size_t)nums_to_reserve,
 				self->node_elem_size))
 		goto fail1;
 
@@ -62,7 +65,7 @@ int cc_array_chain_to_array(cc_array_chain_t *self,
 		goto fail2;
 
 	while (!cc_iter_next(&iter, &tmp, &i))
-		memcpy(r->data + self->node_elem_nums * i, (*tmp)->data,
+		memcpy(r->data + self->node_elem_nums * i * self->node_elem_size, (*tmp)->data,
 				cc_array_chain_node_size(self, i));
 
 	*result = r;
@@ -79,6 +82,12 @@ int cc_array_chain_new(cc_array_chain_t **self, int node_elem_nums,
 {
 	cc_array_chain_t *tmp;
 
+	if (!self)
+		return 1;
+	*self = NULL;
+	if (node_elem_nums <= 0 || node_elem_size <= 0 ||
+			(size_t)node_elem_nums > SIZE_MAX / (size_t)node_elem_size)
+		return 1;
 	tmp = cc_alloc(sizeof(*tmp));
 	if (tmp == NULL)
 		goto fail1;

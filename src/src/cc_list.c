@@ -1,6 +1,6 @@
 #include "../inc/cc_list.h"
 #include "../inc/cc_iter.h"
-#include <stdlib.h>
+#include <limits.h>
 
 static int next_entry(void *self, void **item, size_t *index)
 {
@@ -57,6 +57,8 @@ int cc_list_cursor_relative_prev(cc_list_cursor_t *self, int offset,
 int cc_list_cursor_relative_pos(cc_list_cursor_t *self, int offset,
 		cc_list_node_t **result)
 {
+	if (!self || !result || offset == INT_MIN)
+		return CC_LIST_CURSOR_MOVE_OUT_OF_RANGE;
 	if (offset >= 0)
 		return cc_list_cursor_relative_next(self, offset, result);
 	else
@@ -80,24 +82,25 @@ int cc_list_cursor_insert_before(cc_list_cursor_t *self, int offset,
 int cc_list_cursor_remove(cc_list_cursor_t *self, int offset, int count)
 {
 	cc_list_node_t *node1, *node2;
-	int i;
-
+	if (!self || count < 0 || offset > INT_MAX - count)
+		return CC_LIST_CURSOR_MOVE_OUT_OF_RANGE;
+	if (count == 0)
+		return 0;
 	if (offset <= 0 && offset + count > 0)
 		return CC_LIST_CURSOR_REMOVING_CURRENT;
-	if (cc_list_cursor_relative_pos(self, offset, &node1))
-		return CC_LIST_CURSOR_MOVE_OUT_OF_RANGE;
-	if (cc_list_cursor_relative_pos(self, offset + count, &node2))
+	if (cc_list_cursor_relative_pos(self, offset, &node1) ||
+			cc_list_cursor_relative_pos(self, offset + count, &node2))
 		return CC_LIST_CURSOR_MOVE_OUT_OF_RANGE;
 
-	/* fix the chain before removing nodes */
-	node1->prev->next = node2;
-	node2->prev = node1->prev;
-
-	for (i = 0; node1 != node2; i++) {
-		if (cc_list_node_delete_and_next(&node1, self->remove_fn))
+	while (node1 != node2) {
+		if (self->remove_fn && self->remove_fn(node1->data))
 			return 1;
+		cc_list_node_t *next = node1->next;
+		void *removed;
+		cc_list_node_remove_before(next, &removed);
+		--self->list->root.size;
+		node1 = next;
 	}
-	self->list->root.size -= i;
 	return 0;
 }
 
@@ -350,7 +353,9 @@ int cc_list_concat(cc_list_t *left, cc_list_t *right)
 	/* `left` can not be NULL since it holds the result. */
 	if (left == NULL)
 		return 1;
-	if (right == NULL)
+	if (left == right)
+		return 1;
+	if (right == NULL || cc_list_is_empty(right))
 		return 0;
 
 	left->root.prev->next = right->root.next;

@@ -31,20 +31,21 @@ static size_t cc_array_divide(cc_array_t *self, cc_cmp_fn_t cmp,
 static void cc_array_sort_quick_recur(cc_array_t *self, cc_cmp_fn_t cmp,
 		size_t start, size_t end)
 {
-	size_t m;
-
-	if (start >= end - 1)
-		return;
-
-	m = cc_array_divide(self, cmp, start, end);
-
-	cc_array_sort_quick_recur(self, cmp, start, m);
-	cc_array_sort_quick_recur(self, cmp, m, end);
+	while (end - start > 1) {
+		size_t middle = cc_array_divide(self, cmp, start, end);
+		if (middle - start < end - middle) {
+			cc_array_sort_quick_recur(self, cmp, start, middle);
+			start = middle;
+		} else {
+			cc_array_sort_quick_recur(self, cmp, middle, end);
+			end = middle;
+		}
+	}
 }
 
 int cc_array_sort_quick(cc_array_t *self, cc_cmp_fn_t cmp)
 {
-	if (cmp == NULL)
+	if (self == NULL || cmp == NULL)
 		return 1;
 
 	cc_array_sort_quick_recur(self, cmp, 0, self->elem_nums);
@@ -58,10 +59,10 @@ int cc_array_sort_bubble(cc_array_t *self, cc_cmp_fn_t cmp)
 {
 	size_t i, j, k;
 
-	if (cmp == NULL)
+	if (self == NULL || cmp == NULL)
 		return 1;
 
-	for (i = 0; i < self->elem_nums - 1; i++) {
+	for (i = 0; i + 1 < self->elem_nums; i++) {
 		for (j = 0, k = 1; j < self->elem_nums - 1 - i; j++, k++) {
 			if (cc_array_cmp(self, cmp, j, k) > 0)
 				cc_array_swap(self, j, k);
