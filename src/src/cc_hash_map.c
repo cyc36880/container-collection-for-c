@@ -34,10 +34,10 @@ static int next_entry(void *self, void **item, size_t *index)
 }
 
 cc_map_i_t cc_hash_map_interface = {
-	.get = get_entry,
-	.set = set_entry,
+	.get     = get_entry,
+	.set     = set_entry,
 	.set_new = set_new_entry,
-	.del = del_entry,
+	.del     = del_entry,
 };
 
 cc_iter_i_t cc_hash_map_iter_interface = {

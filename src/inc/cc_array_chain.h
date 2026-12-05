@@ -6,12 +6,12 @@
 
 typedef struct cc_array_chain
 {
-	cc_list_t *node_chain;
+	cc_list_t  *node_chain;
 	cc_array_t *cursor;
-	size_t cursor_index;
-	size_t total_nums;
-	size_t node_elem_nums;
-	size_t node_elem_size;
+	size_t      cursor_index;
+	size_t      total_nums;
+	size_t      node_elem_nums;
+	size_t      node_elem_size;
 } cc_array_chain_t;
 
 int cc_array_chain_new(cc_array_chain_t **self, int node_elem_nums,

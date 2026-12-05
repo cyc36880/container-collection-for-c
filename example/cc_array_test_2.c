@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 struct blah {
-	int index;
+	int   index;
 	void *payload;
 };
 
@@ -12,7 +12,10 @@ int main(void) {
 	assert(!cc_array_new(&array, 10, sizeof(struct blah)));
 
 	for (int i = 0; i < 10; i++) {
-		struct blah tmp = { .index = i, .payload = malloc(10) };
+		struct blah tmp = {
+			.index   = i,
+			.payload = malloc(10),
+		};
 		assert(!cc_array_set(array, i, &tmp));
 	}
 

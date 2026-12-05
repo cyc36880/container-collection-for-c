@@ -14,9 +14,9 @@ typedef struct cc_hash_map
 	/*
 	 * `data` is an array whose elements are of type `cc_list_map_t *`
 	 */
-	cc_array_t *data;
-	size_t bucket_size;
-	cc_cmp_fn_t cmp;
+	cc_array_t  *data;
+	size_t       bucket_size;
+	cc_cmp_fn_t  cmp;
 	cc_hash_fn_t calc_hash;
 } cc_hash_map_t;
 
@@ -40,11 +40,11 @@ int cc_hash_map_print(cc_hash_map_t *self, void (*callback)(cc_map_item_t *), ch
 
 typedef struct cc_hash_map_iter 
 {
-	cc_iter_i_t *iterator;
-	cc_array_iter_t inner_array_iter;
+	cc_iter_i_t       *iterator;
+	cc_array_iter_t    inner_array_iter;
 	cc_list_map_iter_t inner_list_map_iter;
-	size_t count;
-	unsigned char is_empty;
+	size_t             count;
+	unsigned char      is_empty;
 } cc_hash_map_iter_t;
 
 int cc_hash_map_iter_init(cc_hash_map_iter_t *self,

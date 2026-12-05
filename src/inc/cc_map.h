@@ -12,10 +12,10 @@ typedef int (*cc_map_del_fn_t)(void *self, void *key, void **result);
 
 typedef struct cc_map_i 
 {
-	cc_map_get_fn_t get;
-	cc_map_set_fn_t set;
+	cc_map_get_fn_t     get;
+	cc_map_set_fn_t     set;
 	cc_map_set_new_fn_t set_new;
-	cc_map_del_fn_t del;
+	cc_map_del_fn_t     del;
 } cc_map_i_t;
 
 typedef struct cc_map_item 

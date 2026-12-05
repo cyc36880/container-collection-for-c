@@ -8,7 +8,7 @@ typedef int (*cc_stack_peek_fn_t)(void *self, void **result);
 typedef struct cc_stack_i 
 {
 	cc_stack_push_fn_t push;
-	cc_stack_pop_fn_t pop;
+	cc_stack_pop_fn_t  pop;
 	cc_stack_peek_fn_t peek;
 } cc_stack_i_t;
 

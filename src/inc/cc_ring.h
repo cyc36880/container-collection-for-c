@@ -9,9 +9,9 @@
 typedef struct cc_ring 
 {
 	cc_queue_i_t *interface;
-	cc_array_t *data;
-	size_t read_index;
-	size_t write_index;
+	cc_array_t   *data;
+	size_t        read_index;
+	size_t        write_index;
 } cc_ring_t;
 
 int cc_ring_new(cc_ring_t **self, size_t elem_nums, size_t elem_size);

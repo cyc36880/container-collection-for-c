@@ -9,7 +9,7 @@ typedef struct cc_queue_i
 {
 	cc_queue_enqueue_fn_t enqueue;
 	cc_queue_dequeue_fn_t dequeue;
-	cc_queue_peek_fn_t peek;
+	cc_queue_peek_fn_t    peek;
 } cc_queue_i_t;
 
 enum 

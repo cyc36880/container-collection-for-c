@@ -9,8 +9,8 @@
 typedef struct cc_array_stack 
 {
 	cc_stack_i_t *interface;
-	cc_array_t *data;
-	size_t top;
+	cc_array_t   *data;
+	size_t        top;
 } cc_array_stack_t;
 
 int cc_array_stack_new(cc_array_stack_t **self, size_t elem_nums,

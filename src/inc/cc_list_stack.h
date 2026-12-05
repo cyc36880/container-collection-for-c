@@ -7,7 +7,7 @@
 typedef struct cc_list_stack 
 {
 	cc_stack_i_t *interface;
-	cc_list_t *list;
+	cc_list_t    *list;
 } cc_list_stack_t;
 
 int cc_list_stack_new(cc_list_stack_t **self);

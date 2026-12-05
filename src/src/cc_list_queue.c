@@ -19,7 +19,7 @@ static int peek_entry(void *self, void **result)
 cc_queue_i_t cc_list_queue_interface = {
 	.enqueue = enqueue_entry,
 	.dequeue = dequeue_entry,
-	.peek = peek_entry,
+	.peek    = peek_entry,
 };
 
 static inline int translate_code(int code)

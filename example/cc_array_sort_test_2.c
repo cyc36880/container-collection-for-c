@@ -6,7 +6,7 @@
 
 struct blah {
 	const char *name;
-	int age;
+	int         age;
 };
 
 /// Define a global array to simplify the initializing of the testing generic_sequence.

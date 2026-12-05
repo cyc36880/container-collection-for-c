@@ -18,7 +18,7 @@ typedef struct cc_list_node
 	 */
 	union 
 	{
-		void *data;
+		void  *data;
 		size_t size;
 	} value;
 } cc_list_node_t;
@@ -77,9 +77,9 @@ enum cc_list_cursor_error
 
 typedef struct cc_list_cursor 
 {
-	cc_list_t *list;
+	cc_list_t      *list;
 	cc_list_node_t *current;
-	cc_delete_fn_t remove_fn;
+	cc_delete_fn_t  remove_fn;
 } cc_list_cursor_t;
 
 int cc_list_cursor_init(cc_list_cursor_t *tmp, cc_list_t *list,
@@ -111,11 +111,11 @@ void cc_list_cursor_reset(cc_list_cursor_t *self);
  *****************************************************************************/
 typedef struct cc_list_iter 
 {
-	cc_iter_i_t *iterator;
-	cc_list_t *list;
+	cc_iter_i_t    *iterator;
+	cc_list_t      *list;
 	cc_list_node_t *cursor;
-	size_t index;
-	int direction;
+	size_t          index;
+	int             direction;
 } cc_list_iter_t;
 
 int cc_list_iter_init(cc_list_iter_t *self, cc_list_t *list,

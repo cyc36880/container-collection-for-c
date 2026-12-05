@@ -8,10 +8,10 @@
 
 typedef struct cc_list_map 
 {
-	cc_map_i_t *interface;
-	cc_list_t *data;
+	cc_map_i_t      *interface;
+	cc_list_t       *data;
 	cc_list_cursor_t cursor;
-	cc_cmp_fn_t cmp;
+	cc_cmp_fn_t      cmp;
 } cc_list_map_t;
 
 int cc_list_map_new(cc_list_map_t **self, cc_cmp_fn_t cmp);
@@ -30,7 +30,7 @@ int cc_list_map_print(cc_list_map_t *self, void (*callback)(cc_map_item_t *), ch
 
 typedef struct cc_list_map_iter 
 {
-	cc_iter_i_t *iterator;
+	cc_iter_i_t   *iterator;
 	cc_list_iter_t inner_iter;
 } cc_list_map_iter_t;
 

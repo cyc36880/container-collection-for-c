@@ -19,7 +19,7 @@ static int peek_entry(void *self, void **result)
 
 cc_stack_i_t cc_list_stack_interface = {
 	.push = push_entry,
-	.pop = pop_entry,
+	.pop  = pop_entry,
 	.peek = peek_entry,
 };
 

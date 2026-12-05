@@ -7,7 +7,7 @@
 typedef struct cc_list_queue 
 {
 	cc_queue_i_t *interface;
-	cc_list_t *list;
+	cc_list_t    *list;
 } cc_list_queue_t;
 
 int cc_list_queue_new(cc_list_queue_t **self);

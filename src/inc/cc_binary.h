@@ -11,7 +11,7 @@ typedef struct cc_binary
 	struct cc_binary *parent;
 	struct cc_binary *left;
 	struct cc_binary *right;
-	void *data;
+	void             *data;
 } cc_binary_t;
 
 int cc_binary_new(cc_binary_t **self, cc_binary_t *parent,
@@ -30,10 +30,10 @@ int cc_binary_print(cc_binary_t *root, int depth,
 
 typedef struct cc_binary_iter 
 {
-	cc_iter_i_t *iterator;
-	cc_binary_t *tree;
-	cc_list_t *queue;
-	size_t index;
+	cc_iter_i_t               *iterator;
+	cc_binary_t               *tree;
+	cc_list_t                 *queue;
+	size_t                     index;
 	enum cc_traverse_direction direction;
 } cc_binary_iter_t;
 

@@ -19,7 +19,7 @@ static int peek_entry(void *self, void **result)
 cc_queue_i_t cc_ring_interface = {
 	.enqueue = enqueue_entry,
 	.dequeue = dequeue_entry,
-	.peek = peek_entry,
+	.peek    = peek_entry,
 };
 
 static inline size_t next_index(cc_ring_t *self, size_t index)

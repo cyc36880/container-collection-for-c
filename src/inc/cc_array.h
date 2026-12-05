@@ -16,8 +16,8 @@ enum
 typedef struct cc_array 
 {
 	unsigned char *data;
-	size_t elem_nums;
-	size_t elem_size;
+	size_t         elem_nums;
+	size_t         elem_size;
 } cc_array_t;
 
 int cc_array_new(cc_array_t **self, size_t elem_nums, size_t elem_size);
@@ -49,8 +49,8 @@ void cc_array_swap(cc_array_t *self, size_t i, size_t j);
 typedef struct cc_array_iter
 {
 	cc_iter_i_t *iterator;
-	cc_array_t *data;
-	size_t cursor;
+	cc_array_t  *data;
+	size_t       cursor;
 } cc_array_iter_t;
 
 int cc_array_iter_init(cc_array_iter_t*self, cc_array_t *data);

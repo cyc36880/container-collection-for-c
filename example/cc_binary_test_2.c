@@ -9,7 +9,7 @@ struct blah_node {
 	enum blah_node_type type;
 	union {
 		char op_sign;
-		int number;
+		int  number;
 	};
 };
 
@@ -50,7 +50,7 @@ int blah_node_delete(struct blah_node *self) {
 }
 
 struct parser {
-	char *input;
+	char             *input;
 	struct cc_binary *root;
 };
 
