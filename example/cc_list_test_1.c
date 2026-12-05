@@ -13,7 +13,7 @@ int main(void) {
 
 	for (uintptr_t i = 0; i < 4; i++) {
 		assert(!cc_list_insert_tail(list, (void *)i));
-		assert(list->root.size == i + 1);
+		assert(cc_list_size(list) == i + 1);
 	}
 
 	//cc_list_print(list, 1);

@@ -46,7 +46,7 @@
 | `cc_list_node_insert_before/after(node,data)`、`cc_list_node_remove_before/after(node,out)` | 低层节点操作。调用方维护哨兵约束和列表尺寸，移除目标必须为实际节点。 |
 | `cc_list_node_delete_and_next(current,remove_fn)` | 可选清理值后释放已脱链节点并移动指针。 |
 
-`cc_list_t.root` 是哨兵。`cc_list_node_t.prev/next` 是双向链接，联合体 `data` 保存借用值，哨兵使用 `size`。`cc_list_cursor_t.list/current/remove_fn` 是绑定列表、当前位置、删除回调。`cc_list_iter_t.iterator/list/index/direction/cursor` 是迭代表、列表、已遍历数量、方向与下一节点。
+`cc_list_t.root` 是哨兵。`cc_list_node_t.prev/next` 是双向链接，联合体 `value.data` 保存借用值，哨兵使用 `value.size`。`cc_list_cursor_t.list/current/remove_fn` 是绑定列表、当前位置、删除回调。`cc_list_iter_t.iterator/list/index/direction/cursor` 是迭代表、列表、已遍历数量、方向与下一节点。
 
 ## 栈、队列和环形缓冲
 

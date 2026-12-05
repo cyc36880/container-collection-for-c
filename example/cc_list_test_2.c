@@ -21,7 +21,7 @@ int main(void) {
 		assert(tmp_p != NULL);
 		*tmp_p = i * 10 + 1;
 		assert(!cc_list_insert_tail(list, tmp_p));
-		assert(list->root.size == i + 1);
+		assert(cc_list_size(list) == i + 1);
 	}
 
 	//cc_list_print(list, 1);

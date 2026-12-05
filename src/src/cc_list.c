@@ -75,7 +75,7 @@ int cc_list_cursor_insert_before(cc_list_cursor_t *self, int offset,
 	if (cc_list_node_insert_before(node, data))
 		return 1;
 
-	self->list->root.size++;
+	self->list->root.value.size++;
 	return 0;
 }
 
@@ -93,12 +93,12 @@ int cc_list_cursor_remove(cc_list_cursor_t *self, int offset, int count)
 		return CC_LIST_CURSOR_MOVE_OUT_OF_RANGE;
 
 	while (node1 != node2) {
-		if (self->remove_fn && self->remove_fn(node1->data))
+		if (self->remove_fn && self->remove_fn(node1->value.data))
 			return 1;
 		cc_list_node_t *next = node1->next;
 		void *removed;
 		cc_list_node_remove_before(next, &removed);
-		--self->list->root.size;
+		--self->list->root.value.size;
 		node1 = next;
 	}
 	return 0;
@@ -118,7 +118,7 @@ int cc_list_cursor_get(cc_list_cursor_t *self, int offset, int count,
 
 	for (i = 0; i < count && node != &self->list->root;
 			i++, node = node->next)
-		result[i] = node->data;
+		result[i] = node->value.data;
 
 	if (i < count)
 		return CC_LIST_CURSOR_GET_OUT_OF_RANGE;
@@ -199,7 +199,7 @@ int cc_list_iter_next(cc_list_iter_t *self, void **item, size_t *index)
 	if (self->cursor == &self->list->root)
 		return 2;
 
-	*item = &self->cursor->data;
+	*item = &self->cursor->value.data;
 
 	if (index != NULL)
 		*index = self->index;
@@ -236,7 +236,7 @@ int cc_list_node_insert_before(cc_list_node_t *self, void *data)
 	if (node == NULL)
 		return 1;
 
-	node->data = data;
+	node->value.data = data;
 	node->prev = self->prev;
 	node->next = self;
 	self->prev->next = node;
@@ -252,7 +252,7 @@ int cc_list_node_insert_after(cc_list_node_t *self, void *data)
 	if (node == NULL)
 		return 1;
 
-	node->data = data;
+	node->value.data = data;
 	node->next = self->next;
 	node->prev = self;
 	self->next->prev = node;
@@ -264,11 +264,11 @@ int cc_list_node_remove_before(cc_list_node_t *self, void **result)
 {
 	cc_list_node_t *node;
 
-	/* You have to provide `result`, or the `self->next->data` may leak. */
+	/* You have to provide `result`, or the `self->next->value.data` may leak. */
 	if (result == NULL)
 		return 1;
 
-	*result = self->prev->data;
+	*result = self->prev->value.data;
 	node = self->prev;
 	self->prev->prev->next = self;
 	self->prev = self->prev->prev;
@@ -281,11 +281,11 @@ int cc_list_node_remove_after(cc_list_node_t *self, void **result)
 {
 	cc_list_node_t *node;
 
-	/* You have to provide `result`, or the `self->next->data` may leak. */
+	/* You have to provide `result`, or the `self->next->value.data` may leak. */
 	if (result == NULL)
 		return 1;
 
-	*result = self->next->data;
+	*result = self->next->value.data;
 	node = self->next;
 	self->next->next->prev = self;
 	self->next = self->next->next;
@@ -301,7 +301,7 @@ int cc_list_node_delete_and_next(cc_list_node_t **pcurrent,
 	current = *pcurrent;
 	next = current->next;
 	if (remove_fn != NULL) {
-		if (remove_fn(current->data))
+		if (remove_fn(current->value.data))
 			return 1;
 	}
 
@@ -321,7 +321,7 @@ int cc_list_to_cc_array(cc_list_t *self, cc_array_t **result)
 	void **tmp;
 	size_t i;
 
-	if (cc_array_new(&arr, self->root.size, sizeof(void *)))
+	if (cc_array_new(&arr, self->root.value.size, sizeof(void *)))
 		goto fail1;
 	if (cc_list_iter_init(&iter, self, 0))
 		goto fail2;
@@ -342,7 +342,7 @@ static inline void cc_list_reset(cc_list_t *self)
 {
 	self->root.prev = &self->root;
 	self->root.next = &self->root;
-	self->root.size = 0;
+	self->root.value.size = 0;
 }
 
 /* CAUTION:
@@ -364,7 +364,7 @@ int cc_list_concat(cc_list_t *left, cc_list_t *right)
 	left->root.prev = right->root.prev;
 	right->root.prev->next = &left->root;
 
-	left->root.size += right->root.size;
+	left->root.value.size += right->root.value.size;
 
 	cc_list_reset(right);
 	return 0;
@@ -375,7 +375,7 @@ int cc_list_insert_head(cc_list_t *self, void *data)
 	if (cc_list_node_insert_after(&self->root, data))
 		return 1;
 
-	self->root.size++;
+	self->root.value.size++;
 	return 0;
 }
 
@@ -384,7 +384,7 @@ int cc_list_insert_tail(cc_list_t *self, void *data)
 	if (cc_list_node_insert_before(&self->root, data))
 		return 1;
 
-	self->root.size++;
+	self->root.value.size++;
 	return 0;
 }
 
@@ -395,7 +395,7 @@ int cc_list_remove_head(cc_list_t *self, void **data)
 	if (cc_list_node_remove_after(&self->root, data))
 		return 2;
 
-	self->root.size--;
+	self->root.value.size--;
 	return 0;
 }
 
@@ -406,7 +406,7 @@ int cc_list_remove_tail(cc_list_t *self, void **data)
 	if (cc_list_node_remove_before(&self->root, data))
 		return 2;
 
-	self->root.size--;
+	self->root.value.size--;
 	return 0;
 }
 
@@ -415,7 +415,7 @@ int cc_list_get_head(cc_list_t *self, void **data)
 	if (cc_list_is_empty(self))
 		return CC_LIST_EMPTY;
 
-	*data = self->root.next->data;
+	*data = self->root.next->value.data;
 	return 0;
 }
 
@@ -424,7 +424,7 @@ int cc_list_get_tail(cc_list_t *self, void **data)
 	if (cc_list_is_empty(self))
 		return CC_LIST_EMPTY;
 
-	*data = self->root.prev->data;
+	*data = self->root.prev->value.data;
 	return 0;
 }
 
@@ -433,7 +433,7 @@ int cc_list_is_empty(cc_list_t *self)
 	return self->root.next == &self->root;
 }
 
-size_t cc_list_size(cc_list_t *self) { return self->root.size; }
+size_t cc_list_size(cc_list_t *self) { return self->root.value.size; }
 
 int cc_list_new(cc_list_t **self)
 {

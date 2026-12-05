@@ -17,10 +17,11 @@ add_library(cc_objects OBJECT
     src/src/cc_ring.c
     src/src/cc_string_builder.c
 )
-target_compile_features(cc_objects PUBLIC c_std_11)
+target_compile_features(cc_objects PUBLIC c_std_99)
+set_target_properties(cc_objects PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
 add_library(cc STATIC $<TARGET_OBJECTS:cc_objects>)
 add_library(cc::cc ALIAS cc)
-target_compile_features(cc PUBLIC c_std_11)
+target_compile_features(cc PUBLIC c_std_99)
 target_include_directories(cc PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/src/inc")
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)

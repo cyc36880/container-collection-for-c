@@ -20,7 +20,7 @@ typedef struct cc_list_node
 	{
 		void *data;
 		size_t size;
-	};
+	} value;
 } cc_list_node_t;
 
 int cc_list_node_insert_before(cc_list_node_t *self, void *data);

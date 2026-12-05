@@ -1,6 +1,6 @@
 # Container Collection for C
 
-C11 container library with arrays, sorting, lists, hash maps, stacks, queues, binary trees, a ring buffer and a string builder.
+C99 container library with arrays, sorting, lists, hash maps, stacks, queues, binary trees, a ring buffer and a string builder.
 
 ```sh
 cmake -S . -B build
